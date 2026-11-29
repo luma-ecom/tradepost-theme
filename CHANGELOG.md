@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0-rc.1 — 2026-11-29
+Four things for buyers who order every week from a big catalog. New settings are off or keep today's behaviour unless you turn them on; nothing changes by itself on your store. Details in `docs/b2b-setup.md`.
+- **Order again on the quick order page.** Logged-in buyers see their last orders (number, date, PO number, lines, total) with a **Load** button that puts the order's lines into the form. Prices, minimums and stock are today's; lines that are no longer sold to the buyer are named and left out. This works on the new customer accounts, where Shopify hosts the account pages and the theme can't show its own Reorder button. Quick order form section → Order again (on, last 5 orders).
+- **Collection list view, finished.** Each row now shows "3 variants" in place of the SKU when a product has several, and a stock line. The buyer's grid or list choice is remembered in the browser. New template `collection.grid.json` (`?view=grid`).
+- **Breadcrumbs on product and search pages**, with `BreadcrumbList` structured data on every trail. Theme settings → Layout → Show breadcrumbs (on).
+- **"Add $X more to reach the $Y minimum"** in the cart and cart drawer, with a thin progress bar and a short confirmation once the cart gets there. Theme settings → Cart → Minimum order amount (empty = off) and Show to (B2B buyers by default). It does not block checkout; that needs a Shopify Function. The old Minimum order message still shows if you have one.
+- **Already installed 1.0.5 or earlier?** Order again and breadcrumbs show once you upload this version (turn them off in the settings above if you don't want them). The minimum bar stays off until you enter an amount. If you copy templates over, also copy `collection.grid.json`.
+
 ## 1.0.5 — 2026-11-21
 Default text, round three. No setting changes.
 - **The trade account page in the zip was our demo store's** ("Request a B2B demo login", "We set up a buyer login on a demo company…", button "Request demo login"). If you used it for your trade page, your wholesale buyers saw a demo login request. The zip now ships a neutral trade application: "Apply for a trade account", "You will need a registered business and a tax ID.", general business types, and the section's own "Submit application" button. Installed 1.0.4 or earlier? Open the page in the theme editor and change the title, the text, the business types and the button label (or clear it), or upload this zip and use its trade account template.

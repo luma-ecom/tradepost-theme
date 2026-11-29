@@ -38,6 +38,9 @@ Theme settings → B2B & wholesale:
 Theme settings → Cart:
 
 - **PO number** and **Order notes** fields, and **Show PO number and notes to B2B buyers only** (on by default).
+- **Minimum order amount** (empty = off) and **Show to** (B2B buyers / everyone): the cart and the cart drawer show "Add $X more to reach the $Y minimum." with a thin progress bar, then "Your order meets the $Y minimum." once the subtotal gets there. Enter the amount in your store currency. A buyer shopping in another Markets currency sees it converted at Shopify's rate (`Shopify.currency.rate`), so it can differ by a few cents from a minimum you set per market. **It is a hint, not a block:** buyers can still check out below it. To stop checkout below a minimum you need a Shopify Function (cart and checkout validation), which is a custom app; LUMA-E builds those as a service. The older **Minimum order message** (plain text) still works and shows above it. Quantity rule minimums per product are Shopify's and are not affected.
+
+Theme settings → Layout → **Show breadcrumbs** (on by default): Home / collection / product on product pages (the collection in the URL, otherwise the product's first collection), Home / Search on the search page, plus collection, page and blog pages. Each trail also goes out as `BreadcrumbList` structured data. The collection page keeps its own switch in the section.
 
 Product section → **Show pickup availability**: shows only for locations with local pickup turned on (Settings → Shipping and delivery → Local pickup). The location also needs its address filled in. Without one, Shopify doesn't offer pickup there and the theme shows nothing.
 
@@ -50,6 +53,11 @@ B2B needs the new customer accounts. On those stores Shopify hosts the account p
 - **Quick order form (whole catalog):** create a page (Online Store → Pages → Add page, e.g. "Quick order") and pick the template `page.order-form`. Then in the theme editor open the Header section → **Quick order page**: pick that page. B2B buyers get a "Quick order" link in the top bar. Buyers can search by SKU, paste "SKU, qty" lines from a spreadsheet or upload a CSV (columns `sku`, `quantity`).
 - **Quick order list (per product):** already on the product template under the main product. It shows to B2B buyers on products with more than one variant (both are section settings).
 - Both use the theme setting B2B & wholesale → **Show stock levels in order lists**.
+- **Order again** (quick order form section, on by default, last 5 orders): a logged-in customer with past orders sees a small table above the search box: order number, date, PO number, number of lines, total, and a **Load** button. Load puts that order's lines into the form so the buyer can change quantities and add everything to the cart. Prices, quantity rules and stock are today's, from the buyer's current catalog, not the old order's ("Today's prices apply."). Lines that are no longer sold to this buyer are named under the table and left out. It works with the new customer accounts (Shopify hosts the account pages there, so this is where buyers reorder); on classic accounts the order page also has a Reorder button.
+
+## 6. Collection page: grid or list
+
+The collection section has **Default view** (grid or list). Buyers switch with the two buttons next to the sort menu; the theme remembers their last choice in the browser and opens the next collection the same way. The list view shows one product per row: image, name, SKU (or "3 variants"), price with volume pricing, stock, and the quantity box with Add to cart for single-variant products. The views are the templates `collection.json` (default), `collection.grid.json` (`?view=grid`) and `collection.list.json` (`?view=list`); keep all three if you copy templates between versions.
 
 ## Fresh install: the minimum steps
 
