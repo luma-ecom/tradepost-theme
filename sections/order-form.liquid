@@ -96,7 +96,16 @@
         prices and rules (the catalog data), never the old order prices. Works with new customer accounts too:
         customer.orders is read here in the storefront, not on the account pages Shopify hosts.
       {%- endcomment -%}
-      {%- if section.settings.show_order_again and customer != blank and customer.orders_count > 0 -%}
+      {%- liquid
+        # Count first: the block shows only when Shopify gives the storefront orders to list.
+        assign oa_rows = 0
+        if section.settings.show_order_again and customer != blank and customer.orders_count > 0
+          for order in customer.orders limit: section.settings.order_again_count
+            assign oa_rows = oa_rows | plus: 1
+          endfor
+        endif
+      -%}
+      {%- if oa_rows > 0 -%}
         <section class="order-again" aria-labelledby="OrderAgain-{{ section.id }}">
           <div class="order-again__head">
             <h2 class="order-again__title" id="OrderAgain-{{ section.id }}">{{ 'order_form.order_again.title' | t }}</h2>
