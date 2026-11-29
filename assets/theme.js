@@ -283,6 +283,23 @@ class DepotCart {
   }
 }
 class DepotCartDrawer extends HTMLElement {}
+
+/* Minimum order hint in another Markets currency: the setting is in the store currency, so convert it here. */
+class DepotCartMinimum extends HTMLElement {
+  connectedCallback() {
+    if (this.dataset.sameCurrency === 'true') return;
+    const rate = parseFloat((window.Shopify && window.Shopify.currency && window.Shopify.currency.rate) || '1') || 1;
+    const min = Math.round(parseInt(this.dataset.minCents, 10) * rate);
+    const total = parseInt(this.dataset.totalCents, 10) || 0;
+    const left = min - total;
+    const text = this.querySelector('[data-goal-text]');
+    const bar = this.querySelector('[data-goal-bar]');
+    const fill = (s, vars) => Object.keys(vars).reduce((out, k) => out.split(`[${k}]`).join(vars[k]), s || '');
+    if (text) text.textContent = left > 0 ? fill(this.dataset.leftText, { amount: money(left), minimum: money(min) }) : fill(this.dataset.metText, { minimum: money(min) });
+    if (bar) { bar.style.width = `${Math.min(100, Math.floor((total * 100) / min))}%`; bar.classList.toggle('is-met', left <= 0); }
+  }
+}
+if (!customElements.get('depot-cart-minimum')) customElements.define('depot-cart-minimum', DepotCartMinimum);
 customElements.define('depot-cart-drawer', DepotCartDrawer);
 document.addEventListener('DOMContentLoaded', () => { window.depotCart = new DepotCart(); });
 

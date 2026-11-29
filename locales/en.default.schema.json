@@ -77,7 +77,9 @@
       "page_width": "Page width",
       "radius": "Corner radius",
       "rtl": "Right-to-left layout",
-      "favicon": "Favicon"
+      "favicon": "Favicon",
+      "show_breadcrumbs": "Show breadcrumbs",
+      "show_breadcrumbs_info": "Product, collection, search, page and blog pages. The collection page also has its own switch."
     },
     "cart": {
       "name": "Cart",
@@ -89,7 +91,13 @@
       "b2b_fields_only": "Show PO number and notes to B2B buyers only",
       "b2b_fields_only_info": "Retail customers see a simpler cart. Turn off to show both fields to everyone.",
       "minimum_message": "Minimum order message",
-      "minimum_message_info": "Shown above the cart summary, e.g. \"Minimum order $250 for trade accounts\". Enforcement happens at checkout via your B2B settings."
+      "minimum_message_info": "Shown above the cart summary, e.g. \"Minimum order $250 for trade accounts\". Enforcement happens at checkout via your B2B settings.",
+      "minimum_bar_header": "Minimum order progress",
+      "minimum_amount": "Minimum order amount",
+      "minimum_amount_info": "In your store currency, e.g. 250. Leave empty to turn off. The cart and drawer show how much is left; checkout is not blocked. Other Markets currencies are converted at Shopify's rate.",
+      "minimum_audience": "Show to",
+      "minimum_audience_b2b": "B2B buyers",
+      "minimum_audience_everyone": "Everyone"
     }
   },
   "sections": {
@@ -250,7 +258,11 @@
       "show_paste": "Show paste box",
       "show_csv": "Show CSV upload",
       "open_bulk": "Open the paste / CSV panel by default",
-      "info": "Whole-catalog order form. Buyers find items by SKU, paste lines or upload a CSV; their account prices, volume tiers, quantity rules and stock apply, and lines with no stock are never added. Create a page with the template page.order-form, then link it in Header › Quick order page."
+      "info": "Whole-catalog order form. Buyers find items by SKU, paste lines or upload a CSV; their account prices, volume tiers, quantity rules and stock apply, and lines with no stock are never added. Create a page with the template page.order-form, then link it in Header › Quick order page.",
+      "order_again_header": "Order again",
+      "show_order_again": "Show Order again",
+      "show_order_again_info": "Logged-in customers with past orders see their latest orders and can load one into the form. Today's prices apply.",
+      "order_again_count": "Orders shown"
     },
     "featured_collection": {
       "name": "Featured collection",

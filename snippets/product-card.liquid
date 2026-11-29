@@ -23,8 +23,12 @@
     {%- endunless -%}
   </a>
   <div class="card__body">
-    {%- if settings.show_sku and v.sku != blank -%}
-      <span class="card__sku">{{ v.sku }}</span>
+    {%- if settings.show_sku -%}
+      {%- if view == 'list' and product.has_only_default_variant == false and product.variants.size > 1 -%}
+        <span class="card__sku">{{ 'products.variant_count' | t: count: product.variants.size }}</span>
+      {%- elsif v.sku != blank -%}
+        <span class="card__sku">{{ v.sku }}</span>
+      {%- endif -%}
     {%- endif -%}
     {%- assign card_tag = heading_tag | default: 'h3' -%}
     <{{ card_tag }} class="card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></{{ card_tag }}>
@@ -32,6 +36,23 @@
       <p class="card__spec">{{ product.metafields.custom.short_spec }}</p>
     {%- endif -%}
     {% render 'price', variant: v, product: product, context: 'card', show_tiers: true %}
+    {%- if view == 'list' and settings.show_stock_in_order_list -%}
+      {%- liquid
+        assign tracked = false
+        if v.inventory_management == 'shopify' and product.variants.size == 1
+          assign tracked = true
+        endif
+      -%}
+      <p class="card__stock">
+        {%- if product.available == false -%}
+          <span class="stock stock--out">{{ 'products.availability.sold_out' | t }}</span>
+        {%- elsif tracked and v.inventory_quantity > 0 and v.inventory_quantity <= settings.low_stock_threshold -%}
+          <span class="stock stock--low">{{ 'products.availability.low_stock' | t: count: v.inventory_quantity }}</span>
+        {%- else -%}
+          <span class="stock stock--in">{{ 'products.availability.in_stock' | t }}</span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
     {%- if view == 'list' and product.variants.size == 1 -%}
       <div class="card__quick">
         {% render 'buy-buttons', product: product, variant: v, section_id: section_id %}

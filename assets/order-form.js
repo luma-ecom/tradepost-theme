@@ -158,6 +158,7 @@
         if (search) { search.disabled = false; search.placeholder = search.dataset.placeholder || ''; }
         if (pasteAdd) pasteAdd.disabled = false;
         if (file) file.disabled = false;
+        this.querySelectorAll('[data-of-reorder]').forEach((b) => { b.disabled = false; });
         this.restore();
       } catch (e) {
         this.meta(qs(this.s, 'loadError'), true);
@@ -399,6 +400,30 @@
       this.importMsg(msg, missing.length > 0);
       return added;
     }
+    /* Order again: put an old order's lines into the table. Today's catalog decides price, rules and stock;
+       lines that are no longer sold to this buyer are named, never added. */
+    async reorder(btn) {
+      await this.ready;
+      const status = this.querySelector('[data-of-reorder-status]');
+      let data = { lines: [] };
+      try { data = JSON.parse(btn.parentElement.querySelector('[data-of-reorder-lines]').textContent); } catch (e) { /* bad data */ }
+      const missing = []; let added = 0;
+      (data.lines || []).forEach(([id, sku, title, qty]) => {
+        const rec = (id && this.byId.get(id)) || (sku && this.bySku.get(normSku(sku)));
+        if (!rec) { missing.push(sku || title); return; }
+        this.addRec(rec, qty, true);
+        added += 1;
+      });
+      this.render(); this.save();
+      let msg = added === 1 ? fill(this.s.reorderLoadedOne, { order: data.name || '' }) : fill(this.s.reorderLoaded, { count: added, order: data.name || '' });
+      if (missing.length) {
+        const list = missing.slice(0, 12).join(', ') + (missing.length > 12 ? ` +${missing.length - 12}` : '');
+        msg = `${added ? `${msg} ` : ''}${fill(this.s.reorderMissing, { count: missing.length, items: list })}`;
+      }
+      if (status) { status.textContent = msg; status.classList.toggle('is-error', missing.length > 0); }
+      const first = this.el.body.querySelector('[data-of-qty]:not([disabled])');
+      if (added && first) first.focus({ preventScroll: false });
+    }
     downloadTemplate() {
       const sample = this.records.filter(r => r.sku && r.available).slice(0, 2);
       const rows = ['sku,quantity'].concat(sample.map(r => `${r.sku.includes(',') ? `"${r.sku}"` : r.sku},${r.min}`));
@@ -447,6 +472,7 @@
         });
       }
       if (template) template.addEventListener('click', () => this.downloadTemplate());
+      this.querySelectorAll('[data-of-reorder]').forEach((b) => b.addEventListener('click', () => this.reorder(b)));
       body.addEventListener('input', (e) => {
         if (!e.target.matches('[data-of-qty]')) return;
         const line = this.find(parseInt(e.target.closest('[data-of-row]').dataset.id, 10));

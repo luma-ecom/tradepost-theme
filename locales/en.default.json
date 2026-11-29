@@ -128,6 +128,10 @@
       "one_time": "One-time purchase",
       "frequency": "Delivery frequency",
       "per_delivery": "{{ price }} per delivery"
+    },
+    "variant_count": {
+      "one": "1 variant",
+      "other": "{{ count }} variants"
     }
   },
   "order_form": {
@@ -160,7 +164,26 @@
     "below_min": "Only [count] available, below the minimum of [min].",
     "max_reached": "The maximum per order is already in your cart.",
     "not_added": "Not added:",
-    "clear": "Clear list"
+    "clear": "Clear list",
+    "order_again": {
+      "title": "Order again",
+      "prices_note": "Today's prices apply.",
+      "order": "Order",
+      "date": "Date",
+      "po": "PO number",
+      "lines": "Lines",
+      "total": "Total",
+      "load_column": "Load order",
+      "load": "Load",
+      "load_label": "Load order {{ order }} into the form",
+      "line_count": {
+        "one": "1 line",
+        "other": "{{ count }} lines"
+      },
+      "loaded_one": "Loaded 1 line from {{ order }}.",
+      "loaded_other": "Loaded {{ count }} lines from {{ order }}.",
+      "missing": "{{ count }} not available now: {{ items }}"
+    }
   },
   "collections": {
     "all": "Collections",
@@ -201,6 +224,10 @@
     "b2b": {
       "submit_for_review": "Your order will be sent to us for review. Payment is arranged on your account terms.",
       "terms": "Payment terms on this account: {{ terms }}."
+    },
+    "minimum": {
+      "left": "Add {{ amount }} more to reach the {{ minimum }} minimum.",
+      "met": "Your order meets the {{ minimum }} minimum."
     }
   },
   "customer": {

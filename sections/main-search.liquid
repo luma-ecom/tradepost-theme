@@ -1,5 +1,6 @@
 <section class="search-page section" data-section="{{ section.id }}">
   <div class="page-width">
+    {% render 'breadcrumbs' %}
     <h1 class="search-page__title">{{ 'general.search.title' | t }}</h1>
     <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
       <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.placeholder_sku' | t }}" aria-label="{{ 'general.search.label' | t }}">

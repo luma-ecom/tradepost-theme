@@ -84,9 +84,68 @@
           "lowStock": {{ 'products.availability.low_stock' | t: count: '[count]' | json }},
           "inStock": {{ 'products.availability.in_stock' | t | json }},
           "outOfStock": {{ 'products.availability.sold_out' | t | json }},
+          "reorderLoadedOne": {{ 'order_form.order_again.loaded_one' | t: order: '[order]' | json }},
+          "reorderLoaded": {{ 'order_form.order_again.loaded_other' | t: count: '[count]', order: '[order]' | json }},
+          "reorderMissing": {{ 'order_form.order_again.missing' | t: count: '[count]', items: '[items]' | json }},
           "perUnit": {% if settings.show_unit_label %}{{ 'products.price.per_unit' | t | json }}{% else %}""{% endif %}
         }
       </script>
+
+      {%- comment -%}
+        Order again: the buyer's last orders, one Load per order. Lines go into the table below at today's
+        prices and rules (the catalog data), never the old order prices. Works with new customer accounts too:
+        customer.orders is read here in the storefront, not on the account pages Shopify hosts.
+      {%- endcomment -%}
+      {%- if section.settings.show_order_again and customer != blank and customer.orders_count > 0 -%}
+        <section class="order-again" aria-labelledby="OrderAgain-{{ section.id }}">
+          <div class="order-again__head">
+            <h2 class="order-again__title" id="OrderAgain-{{ section.id }}">{{ 'order_form.order_again.title' | t }}</h2>
+            <p class="order-again__note">{{ 'order_form.order_again.prices_note' | t }}</p>
+          </div>
+          <table class="order-again__table">
+            <caption class="visually-hidden">{{ 'order_form.order_again.title' | t }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'order_form.order_again.order' | t }}</th>
+                <th scope="col">{{ 'order_form.order_again.date' | t }}</th>
+                <th scope="col">{{ 'order_form.order_again.po' | t }}</th>
+                <th scope="col" class="is-num">{{ 'order_form.order_again.lines' | t }}</th>
+                <th scope="col" class="is-num">{{ 'order_form.order_again.total' | t }}</th>
+                <th scope="col"><span class="visually-hidden">{{ 'order_form.order_again.load_column' | t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for order in customer.orders limit: section.settings.order_again_count -%}
+                <tr class="order-again__row">
+                  <td class="order-again__c-name"><span class="order-again__name">{{ order.name }}</span></td>
+                  <td class="order-again__c-date">{{ order.created_at | date: format: 'date' }}</td>
+                  {%- liquid
+                    assign po = order.po_number
+                    if po == blank
+                      assign po = order.attributes['PO number']
+                    endif
+                  -%}
+                  <td class="order-again__c-po">{% if po != blank %}<span class="order-again__po">{{ po | escape }}</span>{% else %}<span class="order-again__none" aria-hidden="true">—</span>{% endif %}</td>
+                  <td class="order-again__c-lines is-num"><span class="order-again__n">{{ order.line_items.size }}</span><span class="order-again__n-full">{{ 'order_form.order_again.line_count' | t: count: order.line_items.size }}</span></td>
+                  <td class="order-again__c-total is-num">{{ order.total_price | money }}</td>
+                  <td class="order-again__c-load">
+                    <button type="button" class="btn btn--secondary btn--small" data-of-reorder disabled
+                      aria-label="{{ 'order_form.order_again.load_label' | t: order: order.name | escape }}">{{ 'order_form.order_again.load' | t }}</button>
+                    <script type="application/json" data-of-reorder-lines>
+                      {"name": {{ order.name | json }}, "lines": [
+                        {%- for item in order.line_items -%}
+                          [{{ item.variant_id | default: 'null' }}, {{ item.sku | json }}, {{ item.title | json }}, {{ item.quantity }}]{% unless forloop.last %},{% endunless %}
+                        {%- endfor -%}
+                      ]}
+                    </script>
+                  </td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+          <p class="order-again__status" data-of-reorder-status role="status" aria-live="polite"></p>
+        </section>
+      {%- endif -%}
 
       <div class="order-form__tools">
         <div class="order-form__find">
@@ -179,6 +238,23 @@
 .order-form__title{font-size:1.6rem;margin:0 0 6px}
 .order-form__text{color:var(--color-muted);font-size:.95rem;max-width:64ch}
 .order-form__gate{padding:24px 0;border-top:1px solid var(--color-border)}
+.order-again{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--color-border)}
+.order-again__head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin-bottom:4px}
+.order-again__title{font-size:1rem;margin:0;font-family:var(--font-body);font-weight:600}
+.order-again__note{margin:0;font-size:.8rem;color:var(--color-muted)}
+.order-again__table{font-size:.9rem;font-variant-numeric:tabular-nums}
+.order-again__table th{font-weight:500;color:var(--color-muted);font-size:.8rem;text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--color-border);white-space:nowrap}
+.order-again__table td{padding:8px 14px 8px 0;border-bottom:1px solid var(--color-border);vertical-align:middle}
+.order-again__table tr:last-child td{border-bottom:0}
+.order-again__table .is-num{text-align:right;white-space:nowrap}
+.order-again__table th:last-child,.order-again__table td:last-child{padding-right:0;text-align:right;width:1%}
+.order-again__name{font-weight:500;white-space:nowrap}
+.order-again__po{font-family:var(--font-mono);font-size:.85rem}
+.order-again__none{color:var(--color-muted)}
+.order-again__n-full{display:none}
+.order-again__status{margin:8px 0 0;font-size:.88rem;color:var(--color-success)}
+.order-again__status:empty{display:none}
+.order-again__status.is-error{color:var(--color-warning)}
 .order-form__tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:start;padding-bottom:20px;border-bottom:1px solid var(--color-border)}
 .order-form__search{position:relative}
 .order-form__meta{margin:6px 0 0;font-size:.82rem;color:var(--color-muted)}
@@ -235,6 +311,20 @@
 .order-form__tools{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width: 749px){
+.order-again__table thead{display:none}
+.order-again__table,.order-again__table tbody{display:block}
+.order-again__row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n l" "d l" "p l" "c t";gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--color-border);align-items:center}
+.order-again__row:last-child{border-bottom:0}
+.order-again__row td{display:block;border:0;padding:0!important;width:auto!important;text-align:left!important}
+.order-again__c-name{grid-area:n}
+.order-again__c-date{grid-area:d;font-size:.82rem;color:var(--color-muted)}
+.order-again__c-po{grid-area:p;font-size:.82rem}
+.order-again__c-po .order-again__none{display:none}
+.order-again__c-lines{grid-area:c;font-size:.82rem;color:var(--color-muted)}
+.order-again__n{display:none}
+.order-again__n-full{display:inline}
+.order-again__c-total{grid-area:t;text-align:right!important}
+.order-again__c-load{grid-area:l;align-self:center}
 .order-form__bulk-body{grid-template-columns:minmax(0,1fr)}
 .order-form__table thead{display:none}
 .order-form__table,.order-form__table tbody{display:block}
@@ -276,6 +366,9 @@
     { "type": "checkbox", "id": "show_paste", "label": "t:sections.order_form.show_paste", "default": true },
     { "type": "checkbox", "id": "show_csv", "label": "t:sections.order_form.show_csv", "default": true },
     { "type": "checkbox", "id": "open_bulk", "label": "t:sections.order_form.open_bulk", "default": true },
+    { "type": "header", "content": "t:sections.order_form.order_again_header" },
+    { "type": "checkbox", "id": "show_order_again", "label": "t:sections.order_form.show_order_again", "info": "t:sections.order_form.show_order_again_info", "default": true },
+    { "type": "range", "id": "order_again_count", "label": "t:sections.order_form.order_again_count", "min": 1, "max": 10, "step": 1, "default": 5 },
     { "type": "paragraph", "content": "t:sections.order_form.info" }
   ],
   "blocks": [{ "type": "@app" }],

@@ -2,6 +2,7 @@
   assign v = product.selected_or_first_available_variant
 -%}
 <section class="product section" data-section="{{ section.id }}" data-product-id="{{ product.id }}">
+  <div class="page-width product__crumbs">{% render 'breadcrumbs' %}</div>
   <div class="page-width product__grid">
     <div class="product__media">
       {%- if product.media.size > 0 -%}

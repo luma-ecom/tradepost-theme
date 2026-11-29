@@ -1,10 +1,29 @@
 {%- liquid
-  # Grid/list = alternate templates: collection.json (grid) and collection.list.json (?view=list)
+  # Grid/list = alternate templates: collection.json (section default), collection.grid.json (?view=grid), collection.list.json (?view=list)
   assign view = section.settings.default_view
   if template.suffix == 'list'
     assign view = 'list'
+  elsif template.suffix == 'grid'
+    assign view = 'grid'
+  endif
+  assign view_param = ''
+  if template.suffix == 'list' or template.suffix == 'grid'
+    assign view_param = template.suffix
   endif
 -%}
+{%- comment -%} The buyer's last choice wins when the URL has no view (localStorage, set by the toggle). {%- endcomment -%}
+<script>
+  (function () {
+    try {
+      var want = localStorage.getItem('depot.collectionView');
+      var u = new URL(window.location.href);
+      if ((want === 'grid' || want === 'list') && !u.searchParams.has('view') && want !== {{ view | json }}) {
+        u.searchParams.set('view', want);
+        window.location.replace(u.toString());
+      }
+    } catch (e) {}
+  })();
+</script>
 <section class="collection section" data-section="{{ section.id }}">
   <div class="page-width">
     <header class="collection__head">
@@ -18,14 +37,14 @@
       <div class="collection__tools">
         <span class="collection__count">{{ 'collections.product_count' | t: count: collection.products_count }}</span>
         <div class="view-toggle" role="group" aria-label="{{ 'collections.view' | t }}">
-          <a class="view-toggle__btn{% if view == 'grid' %} is-active{% endif %}" href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by }}{% endif %}" aria-label="{{ 'collections.view_grid' | t }}">{% render 'icon', name: 'grid' %}</a>
-          <a class="view-toggle__btn{% if view == 'list' %} is-active{% endif %}" href="{{ collection.url }}?view=list{% if collection.sort_by != blank %}&sort_by={{ collection.sort_by }}{% endif %}" aria-label="{{ 'collections.view_list' | t }}">{% render 'icon', name: 'list' %}</a>
+          <a class="view-toggle__btn{% if view == 'grid' %} is-active{% endif %}" href="{{ collection.url }}?view=grid{% if collection.sort_by != blank %}&sort_by={{ collection.sort_by }}{% endif %}" aria-label="{{ 'collections.view_grid' | t }}"{% if view == 'grid' %} aria-current="true"{% endif %} data-view-choice="grid">{% render 'icon', name: 'grid' %}</a>
+          <a class="view-toggle__btn{% if view == 'list' %} is-active{% endif %}" href="{{ collection.url }}?view=list{% if collection.sort_by != blank %}&sort_by={{ collection.sort_by }}{% endif %}" aria-label="{{ 'collections.view_list' | t }}"{% if view == 'list' %} aria-current="true"{% endif %} data-view-choice="list">{% render 'icon', name: 'list' %}</a>
         </div>
         {%- if section.settings.show_filters and collection.filters.size > 0 -%}
           <button type="button" class="filters__toggle btn btn--ghost btn--small" data-filters-toggle aria-controls="Filters-{{ section.id }}" aria-expanded="false">{% render 'icon', name: 'filter' %}{{ 'collections.filter' | t }}</button>
         {%- endif -%}
         <form class="sort" method="get">
-          {%- if template.suffix == 'list' -%}<input type="hidden" name="view" value="list">{%- endif -%}
+          {%- if view_param != blank -%}<input type="hidden" name="view" value="{{ view_param }}">{%- endif -%}
           <label class="visually-hidden" for="SortBy">{{ 'collections.sort' | t }}</label>
           <select id="SortBy" name="sort_by" onchange="this.form.submit()">
             {%- for option in collection.sort_options -%}
@@ -40,7 +59,7 @@
       {%- if section.settings.show_filters and collection.filters.size > 0 -%}
         <aside class="filters" id="Filters-{{ section.id }}" data-filters-panel>
           <form class="filters__form" method="get" data-filters>
-            {%- if template.suffix == 'list' -%}<input type="hidden" name="view" value="list">{%- endif -%}
+            {%- if view_param != blank -%}<input type="hidden" name="view" value="{{ view_param }}">{%- endif -%}
             {%- if collection.sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{%- endif -%}
             {%- for filter in collection.filters -%}
               <details class="filters__group" open>
@@ -68,7 +87,7 @@
             {%- endfor -%}
             <div class="filters__actions">
               <button type="submit" class="btn btn--primary btn--small">{{ 'collections.filters.apply' | t }}</button>
-              <a class="btn btn--ghost btn--small" href="{{ collection.url }}{% if template.suffix == 'list' %}?view=list{% endif %}">{{ 'collections.filters.clear' | t }}</a>
+              <a class="btn btn--ghost btn--small" href="{{ collection.url }}{% if view_param != blank %}?view={{ view_param }}{% endif %}">{{ 'collections.filters.clear' | t }}</a>
             </div>
           </form>
         </aside>
@@ -118,6 +137,10 @@
 {% endstylesheet %}
 
 {% javascript %}
+  document.addEventListener('click', (e) => {
+    const choice = e.target.closest('[data-view-choice]');
+    if (choice) { try { localStorage.setItem('depot.collectionView', choice.dataset.viewChoice); } catch (err) { /* storage off */ } }
+  });
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-filters-toggle]');
     if (!btn) return;

@@ -16,6 +16,51 @@
       <p class="cart-minimum" data-cart-minimum>{{ settings.cart_minimum_message }}</p>
     {%- endif -%}
 
+    {%- comment -%}
+      "Add $X more to reach the $Y minimum": a hint only, checkout is not blocked (that needs a Shopify Function).
+      settings.cart_minimum_amount is in the store currency. When the buyer shops in another Markets currency,
+      the minimum is converted with Shopify.currency.rate in the browser (assets/theme.js, <depot-cart-minimum>).
+    {%- endcomment -%}
+    {%- liquid
+      assign min_on = false
+      if settings.cart_minimum_amount != blank and settings.cart_minimum_amount > 0
+        assign min_on = true
+        if settings.cart_minimum_audience == 'b2b' and customer.b2b? != true
+          assign min_on = false
+        endif
+      endif
+    -%}
+    {%- if min_on -%}
+      {%- liquid
+        assign min_cents = settings.cart_minimum_amount | times: 100 | round
+        assign same_currency = false
+        if cart.currency.iso_code == shop.currency
+          assign same_currency = true
+        endif
+        assign left_cents = min_cents | minus: cart.total_price
+        assign pct = cart.total_price | times: 100 | divided_by: min_cents
+        if pct > 100
+          assign pct = 100
+        endif
+        assign left_money = left_cents | money
+        assign min_money = min_cents | money
+      -%}
+      <depot-cart-minimum class="cart-goal" data-min-cents="{{ min_cents }}" data-total-cents="{{ cart.total_price }}" data-same-currency="{{ same_currency }}"
+        data-left-text="{{ 'cart.minimum.left' | t: amount: '[amount]', minimum: '[minimum]' | escape }}"
+        data-met-text="{{ 'cart.minimum.met' | t: minimum: '[minimum]' | escape }}">
+        <p class="cart-goal__text" data-goal-text aria-live="polite">
+          {%- if same_currency -%}
+            {%- if left_cents > 0 -%}
+              {{ 'cart.minimum.left' | t: amount: left_money, minimum: min_money }}
+            {%- else -%}
+              {{ 'cart.minimum.met' | t: minimum: min_money }}
+            {%- endif -%}
+          {%- endif -%}
+        </p>
+        <div class="cart-goal__track" aria-hidden="true"><span class="cart-goal__bar{% if same_currency and left_cents <= 0 %} is-met{% endif %}" data-goal-bar style="width: {% if same_currency %}{{ pct }}{% else %}0{% endif %}%"></span></div>
+      </depot-cart-minimum>
+    {%- endif -%}
+
     {%- liquid
       assign show_extras = true
       if settings.cart_b2b_fields_only and customer.b2b? != true

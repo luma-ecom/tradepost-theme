@@ -115,7 +115,8 @@
       { "type": "range", "id": "page_width", "label": "t:settings.layout.page_width", "min": 1000, "max": 1600, "step": 40, "unit": "px", "default": 1320 },
       { "type": "range", "id": "radius", "label": "t:settings.layout.radius", "min": 0, "max": 16, "step": 2, "unit": "px", "default": 4 },
       { "type": "checkbox", "id": "rtl", "label": "t:settings.layout.rtl", "default": false },
-      { "type": "image_picker", "id": "favicon", "label": "t:settings.layout.favicon" }
+      { "type": "image_picker", "id": "favicon", "label": "t:settings.layout.favicon" },
+      { "type": "checkbox", "id": "show_breadcrumbs", "label": "t:settings.layout.show_breadcrumbs", "info": "t:settings.layout.show_breadcrumbs_info", "default": true }
     ]
   },
   {
@@ -128,7 +129,13 @@
       { "type": "checkbox", "id": "cart_show_po_field", "label": "t:settings.cart.po_field", "default": true },
       { "type": "checkbox", "id": "cart_show_notes", "label": "t:settings.cart.notes", "default": true },
       { "type": "checkbox", "id": "cart_b2b_fields_only", "label": "t:settings.cart.b2b_fields_only", "info": "t:settings.cart.b2b_fields_only_info", "default": true },
-      { "type": "text", "id": "cart_minimum_message", "label": "t:settings.cart.minimum_message", "info": "t:settings.cart.minimum_message_info" }
+      { "type": "text", "id": "cart_minimum_message", "label": "t:settings.cart.minimum_message", "info": "t:settings.cart.minimum_message_info" },
+      { "type": "header", "content": "t:settings.cart.minimum_bar_header" },
+      { "type": "number", "id": "cart_minimum_amount", "label": "t:settings.cart.minimum_amount", "info": "t:settings.cart.minimum_amount_info" },
+      { "type": "select", "id": "cart_minimum_audience", "label": "t:settings.cart.minimum_audience", "options": [
+        { "value": "b2b", "label": "t:settings.cart.minimum_audience_b2b" },
+        { "value": "everyone", "label": "t:settings.cart.minimum_audience_everyone" }
+      ], "default": "b2b" }
     ]
   }
 ]

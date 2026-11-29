@@ -1,23 +1,58 @@
-{%- unless request.page_type == 'index' -%}
-<nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
-  <ol class="breadcrumbs__list" role="list">
-    <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
-    {%- case request.page_type -%}
-    {%- when 'product' -%}
-      {%- if collection -%}
-        <li><a href="{{ collection.url }}">{{ collection.title }}</a></li>
+{%- comment -%}
+  Breadcrumbs + BreadcrumbList JSON-LD. Hidden on the home page and when settings.show_breadcrumbs is off.
+  Product: Home › collection (the one in the URL, else the product's first collection) › product.
+{%- endcomment -%}
+{%- unless request.page_type == 'index' or settings.show_breadcrumbs == false -%}
+  {%- liquid
+    assign crumb_collection = collection
+    if request.page_type == 'product' and crumb_collection == blank
+      assign crumb_collection = product.collections.first
+    endif
+    case request.page_type
+      when 'product'
+        assign crumb_current = product.title
+      when 'collection'
+        assign crumb_current = collection.title
+      when 'page'
+        assign crumb_current = page.title
+      when 'article'
+        assign crumb_current = article.title
+      when 'search'
+        assign crumb_current = 'general.search.title' | t
+      else
+        assign crumb_current = page_title
+    endcase
+  -%}
+  <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs' | t }}">
+    <ol class="breadcrumbs__list" role="list">
+      <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
+      {%- if request.page_type == 'product' and crumb_collection != blank -%}
+        <li><a href="{{ crumb_collection.url }}">{{ crumb_collection.title | escape }}</a></li>
+      {%- elsif request.page_type == 'article' -%}
+        <li><a href="{{ blog.url }}">{{ blog.title | escape }}</a></li>
       {%- endif -%}
-      <li aria-current="page">{{ product.title }}</li>
-    {%- when 'collection' -%}
-      <li aria-current="page">{{ collection.title }}</li>
-    {%- when 'page' -%}
-      <li aria-current="page">{{ page.title }}</li>
-    {%- when 'article' -%}
-      <li><a href="{{ blog.url }}">{{ blog.title }}</a></li>
-      <li aria-current="page">{{ article.title }}</li>
-    {%- else -%}
-      <li aria-current="page">{{ page_title }}</li>
-    {%- endcase -%}
-  </ol>
-</nav>
+      <li aria-current="page">{{ crumb_current | escape }}</li>
+    </ol>
+  </nav>
+  {%- liquid
+    assign crumb_pos = 1
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ 'general.home' | t | json }}, "item": {{ shop.url | append: routes.root_url | json }} }
+        {%- if request.page_type == 'product' and crumb_collection != blank -%}
+          {%- assign crumb_pos = crumb_pos | plus: 1 -%}
+          ,{ "@type": "ListItem", "position": {{ crumb_pos }}, "name": {{ crumb_collection.title | json }}, "item": {{ shop.url | append: crumb_collection.url | json }} }
+        {%- elsif request.page_type == 'article' -%}
+          {%- assign crumb_pos = crumb_pos | plus: 1 -%}
+          ,{ "@type": "ListItem", "position": {{ crumb_pos }}, "name": {{ blog.title | json }}, "item": {{ shop.url | append: blog.url | json }} }
+        {%- endif -%}
+        {%- assign crumb_pos = crumb_pos | plus: 1 -%}
+        ,{ "@type": "ListItem", "position": {{ crumb_pos }}, "name": {{ crumb_current | json }}, "item": {{ canonical_url | json }} }
+      ]
+    }
+  </script>
 {%- endunless -%}
