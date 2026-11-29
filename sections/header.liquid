@@ -3,8 +3,14 @@
     <div class="header__bar">
       <div class="page-width header__bar-inner">
         <span class="header__announcement">{{ section.settings.announcement }}</span>
-        {%- if customer.b2b? and section.settings.quick_order_link != blank -%}
-        <a class="header__bar-link" href="{{ section.settings.quick_order_link }}">{{ 'general.quick_order' | t }}</a>
+        {%- liquid
+          assign quick_order_href = section.settings.quick_order_link
+          if settings.b2b_app_enabled and settings.b2b_app_quick_order_url != blank
+            assign quick_order_href = settings.b2b_app_quick_order_url
+          endif
+        -%}
+        {%- if customer.b2b? and quick_order_href != blank -%}
+        <a class="header__bar-link" href="{{ quick_order_href }}">{{ 'general.quick_order' | t }}</a>
       {%- endif -%}
       {% render 'location-switcher' %}
       </div>

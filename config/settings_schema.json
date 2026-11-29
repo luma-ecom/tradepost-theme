@@ -83,7 +83,10 @@
         "label": "t:settings.b2b.b2b_hide_compare_at.label",
         "info": "t:settings.b2b.b2b_hide_compare_at.info",
         "default": true
-      }
+      },
+      { "type": "header", "content": "t:settings.b2b.app.header", "info": "t:settings.b2b.app.header_info" },
+      { "type": "checkbox", "id": "b2b_app_enabled", "label": "t:settings.b2b.app.enabled", "info": "t:settings.b2b.app.enabled_info", "default": false },
+      { "type": "url", "id": "b2b_app_quick_order_url", "label": "t:settings.b2b.app.quick_order_url", "info": "t:settings.b2b.app.quick_order_url_info" }
     ]
   },
   {

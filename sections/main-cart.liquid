@@ -4,6 +4,9 @@
     <div data-cart-page-body>
       {% render 'cart-contents', compact: false %}
     </div>
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}<div class="cart-page__app">{% render block %}</div>{%- endif -%}
+    {%- endfor -%}
   </div>
 </section>
 
@@ -11,6 +14,7 @@
 {
   "name": "t:sections.main_cart.name",
   "tag": "section",
-  "settings": []
+  "settings": [],
+  "blocks": [{ "type": "@app" }]
 }
 {% endschema %}

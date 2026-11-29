@@ -9,6 +9,9 @@
   assign show = true
   if product == blank
     assign show = false
+  elsif settings.b2b_app_enabled
+    # The Tradepost B2B app has its own quick order list block: show one list, not two.
+    assign show = false
   elsif section.settings.audience == 'b2b' and customer.b2b? != true
     assign show = false
   elsif section.settings.hide_single and product.has_only_default_variant

@@ -51,6 +51,14 @@
       "b2b_hide_compare_at": {
         "label": "Hide compare-at price for B2B buyers",
         "info": "B2B price lists are discounts off your retail price, so Shopify shows retail as compare-at. Hide it to keep trade pricing clean."
+      },
+      "app": {
+        "header": "Tradepost B2B app",
+        "header_info": "Only if you also installed the Tradepost B2B app. This theme already has quick order, so most stores don't need it.",
+        "enabled": "Using the Tradepost B2B app",
+        "enabled_info": "Hides the theme's quick order list on product pages so buyers don't see two. Add the app's blocks in the theme editor.",
+        "quick_order_url": "App's quick order page",
+        "quick_order_url_info": "The header's Quick order link goes here while the setting above is on. Leave empty to keep the header link as it is."
       }
     },
     "colors": {

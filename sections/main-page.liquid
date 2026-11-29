@@ -2,8 +2,11 @@
   <div class="page-width page__inner">
     <h1 class="page__title">{{ page.title | escape }}</h1>
     <div class="rte">{{ page.content }}</div>
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}<div class="page__app">{% render block %}</div>{%- endif -%}
+    {%- endfor -%}
   </div>
 </section>
 {% schema %}
-{ "name": "t:sections.main_page.name", "tag": "section", "settings": [] }
+{ "name": "t:sections.main_page.name", "tag": "section", "settings": [], "blocks": [{ "type": "@app" }] }
 {% endschema %}
