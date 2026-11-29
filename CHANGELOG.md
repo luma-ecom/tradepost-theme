@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 — 2026-11-30
+For buyers who order every week from a big catalog, and for stores that also run the Tradepost B2B app. Everything from 1.1.0-rc.1 (below), plus the app setting. **Already installed 1.0.5 or earlier?** Nothing changes on your live theme until you upload this version. After that, Order again and breadcrumbs show (turn them off in the settings if you don't want them); the minimum order bar and the app setting stay off until you set them. If you copy templates over, also copy `collection.grid.json`.
+- **Order again** on the quick order page: the buyer's last orders with a Load button; today's prices, minimums and stock. The block shows only when the storefront gets orders to list for that customer.
+- **Collection list view** with "3 variants" and stock; the buyer's grid or list choice is remembered.
+- **Breadcrumbs** on product and search pages, with `BreadcrumbList` structured data.
+- **"Add $X more to reach the $Y minimum"** in the cart and drawer (Theme settings → Cart). It does not block checkout.
+- **Using the Tradepost B2B app** (Theme settings → B2B & wholesale, off): if you also install the app, this hides the theme's quick order list on product pages so buyers don't see two, and can point the header's Quick order link to the app's page. The Cart and Page sections now take app blocks. See `docs/with-the-app.md`.
+- **Checked on an empty development store** with the release zip: home, collection grid and list, product, cart, search, quick order and 404 render with no Liquid errors and no sideways scroll. Quick order form with 5,129 SKUs: catalog ready in 6.6 s, page LCP 0.44 s, SKU search about 1 ms, 500 pasted lines in under 0.1 s. Lighthouse (home, collection, product; median of 3, through `shopify theme dev`): performance mobile 85 / 83 / 91, desktop 99 / 99 / 100, average 93; accessibility 100 / 100 / 99.
+
 ## 1.1.0-rc.1 — 2026-11-29
 Four things for buyers who order every week from a big catalog. New settings are off or keep today's behaviour unless you turn them on; nothing changes by itself on your store. Details in `docs/b2b-setup.md`.
 - **Order again on the quick order page.** Logged-in buyers see their last orders (number, date, PO number, lines, total) with a **Load** button that puts the order's lines into the form. Prices, minimums and stock are today's; lines that are no longer sold to the buyer are named and left out. This works on the new customer accounts, where Shopify hosts the account pages and the theme can't show its own Reorder button. Quick order form section → Order again (on, last 5 orders).
