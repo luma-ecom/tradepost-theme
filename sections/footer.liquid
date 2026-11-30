@@ -4,21 +4,21 @@
       <div class="footer__col" {{ block.shopify_attributes }}>
         {%- case block.type -%}
         {%- when 'menu' -%}
-          {%- if block.settings.title != blank -%}<h3 class="footer__title">{{ block.settings.title }}</h3>{%- endif -%}
+          {%- if block.settings.title != blank -%}<h2 class="footer__title">{{ block.settings.title }}</h2>{%- endif -%}
           <ul class="footer__links" role="list">
             {%- for link in block.settings.menu.links -%}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{%- endfor -%}
           </ul>
         {%- when 'text' -%}
-          {%- if block.settings.title != blank -%}<h3 class="footer__title">{{ block.settings.title }}</h3>{%- endif -%}
+          {%- if block.settings.title != blank -%}<h2 class="footer__title">{{ block.settings.title }}</h2>{%- endif -%}
           <div class="footer__text rte">{{ block.settings.text }}</div>
         {%- when 'trade' -%}
-          <h3 class="footer__title">{{ block.settings.title }}</h3>
+          <h2 class="footer__title">{{ block.settings.title }}</h2>
           <div class="footer__text rte">{{ block.settings.text }}</div>
           {%- if block.settings.link != blank -%}
             <a class="btn btn--secondary btn--small" href="{{ block.settings.link }}">{{ block.settings.link_label }}</a>
           {%- endif -%}
         {%- when 'newsletter' -%}
-          {%- if block.settings.title != blank -%}<h3 class="footer__title">{{ block.settings.title | escape }}</h3>{%- endif -%}
+          {%- if block.settings.title != blank -%}<h2 class="footer__title">{{ block.settings.title | escape }}</h2>{%- endif -%}
           {%- if block.settings.text != blank -%}<div class="footer__text rte">{{ block.settings.text }}</div>{%- endif -%}
           {%- assign nid = 'Newsletter-footer-' | append: block.id -%}
           {% render 'newsletter-form', id: nid %}
