@@ -362,6 +362,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Localization: submit on change; the button stays for visitors without JavaScript.
   document.querySelectorAll('[data-localization]').forEach((form) => {
     form.querySelectorAll('[data-localization-submit]').forEach(b => { b.hidden = true; });
+    // Header (compact) selects: as wide as the chosen option, not the longest country name.
+    const fit = () => form.querySelectorAll('.localization__fields--compact [data-localization-select]').forEach((sel) => {
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return;
+      const probe = sel.cloneNode(false);
+      probe.removeAttribute('id'); probe.removeAttribute('name');
+      probe.setAttribute('aria-hidden', 'true'); probe.tabIndex = -1;
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:auto';
+      probe.appendChild(opt.cloneNode(true));
+      sel.after(probe);
+      sel.style.width = Math.ceil(probe.getBoundingClientRect().width) + 'px';
+      probe.remove();
+    });
+    fit();
+    if (document.fonts) document.fonts.ready.then(fit);
     form.addEventListener('change', (e) => { if (e.target.matches('[data-localization-select]')) form.submit(); });
   });
 

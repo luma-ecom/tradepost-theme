@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 — 2026-11-30
+A fix for stores that sell to more than one country. No setting changes. **Already on 1.1.0?** Upload this version or copy `assets/base.css` and `assets/theme.js`.
+- The country selector in the header showed part of the name ("United States (USD") with an **Update** button next to it. The button now hides once the page loads, as intended (the store switches country as soon as you pick one), and the header selector is as wide as the chosen country, up to 240 px. The Update button is also gone from the footer and the mobile menu.
+- Any theme button that scripts hide with `hidden` now really hides (`.btn[hidden]`).
+- Header between 990 and 1199 px wide: Log in no longer breaks onto two lines when the country selector is on; spacing and the search box are a little tighter there.
+- **Checked** on an empty development store with five countries, from the release zip (home and collection pages): the header selector shows the whole name at 1000, 1200 and 1600 px wide, picking another country still switches the store, and no Update button shows in the header, footer or mobile menu.
+
 ## 1.1.0 — 2026-11-30
 For buyers who order every week from a big catalog, and for stores that also run the Tradepost B2B app. Everything from 1.1.0-rc.1 (below), plus the app setting. **Already installed 1.0.5 or earlier?** Nothing changes on your live theme until you upload this version. After that, Order again and breadcrumbs show (turn them off in the settings if you don't want them); the minimum order bar and the app setting stay off until you set them. If you copy templates over, also copy `collection.grid.json`.
 - **Order again** on the quick order page: the buyer's last orders with a Load button; today's prices, minimums and stock. The block shows only when the storefront gets orders to list for that customer.
