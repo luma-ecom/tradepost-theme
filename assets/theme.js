@@ -421,7 +421,9 @@ class DepotQuickOrder extends HTMLElement {
     this.recalc();
   }
   rows() { return [...this.querySelectorAll('[data-qo-row]')]; }
-  qtyOf(row) { const q = row.querySelector('depot-quantity'); return q ? (parseInt(q.input.value, 10) || 0) : 0; }
+  /* Reads the input itself: when this markup is added after the elements are defined (a section reload, for one),
+     this connectedCallback runs before the <depot-quantity> children are upgraded and set their .input. */
+  qtyOf(row) { const i = row.querySelector('depot-quantity [data-qty-input]'); return i ? (parseInt(i.value, 10) || 0) : 0; }
   /* Volume tiers count what is already in the cart for this variant. */
   unitFor(row, qty) {
     const total = qty + (parseInt(row.dataset.inCart, 10) || 0);

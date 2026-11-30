@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 — 2026-11-30
+One fix. No setting changes. **Already on 1.1.x?** Upload this version or copy `assets/theme.js`.
+- The quick order list logged a script error in the browser console (`Cannot read properties of undefined (reading 'value')`) when its HTML was added to a page that had already loaded, which is what the theme editor does when it reloads a section. On a normal page load there was no error, and nothing on the page went wrong. The error is gone.
+- **Checked:** on an empty development store, product page with the quick order list shown to everyone: reloading the section the way the theme editor does gave the error on 1.1.1 and none on 1.1.2; typing a quantity after the reload still updates lines and subtotal (stock limits still apply).
+
 ## 1.1.1 — 2026-11-30
 A fix for stores that sell to more than one country. No setting changes. **Already on 1.1.0?** Upload this version or copy `assets/base.css` and `assets/theme.js`.
 - The country selector in the header showed part of the name ("United States (USD") with an **Update** button next to it. The button now hides once the page loads, as intended (the store switches country as soon as you pick one), and the header selector is as wide as the chosen country, up to 240 px. The Update button is also gone from the footer and the mobile menu.
