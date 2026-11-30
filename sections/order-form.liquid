@@ -99,9 +99,14 @@
       {%- liquid
         # Count first: the block shows only when Shopify gives the storefront orders to list.
         assign oa_rows = 0
+        # The PO column shows only when an order has one (the cart's PO field; Liquid can't read every checkout PO).
+        assign oa_po = false
         if section.settings.show_order_again and customer != blank and customer.orders_count > 0
           for order in customer.orders limit: section.settings.order_again_count
             assign oa_rows = oa_rows | plus: 1
+            if order.po_number != blank or order.attributes['PO number'] != blank
+              assign oa_po = true
+            endif
           endfor
         endif
       -%}
@@ -117,7 +122,7 @@
               <tr>
                 <th scope="col">{{ 'order_form.order_again.order' | t }}</th>
                 <th scope="col">{{ 'order_form.order_again.date' | t }}</th>
-                <th scope="col">{{ 'order_form.order_again.po' | t }}</th>
+                {%- if oa_po -%}<th scope="col">{{ 'order_form.order_again.po' | t }}</th>{%- endif -%}
                 <th scope="col" class="is-num">{{ 'order_form.order_again.lines' | t }}</th>
                 <th scope="col" class="is-num">{{ 'order_form.order_again.total' | t }}</th>
                 <th scope="col"><span class="visually-hidden">{{ 'order_form.order_again.load_column' | t }}</span></th>
@@ -128,6 +133,7 @@
                 <tr class="order-again__row">
                   <td class="order-again__c-name"><span class="order-again__name">{{ order.name }}</span></td>
                   <td class="order-again__c-date">{{ order.created_at | date: format: 'date' }}</td>
+                  {%- if oa_po -%}
                   {%- liquid
                     assign po = order.po_number
                     if po == blank
@@ -135,6 +141,7 @@
                     endif
                   -%}
                   <td class="order-again__c-po">{% if po != blank %}<span class="order-again__po">{{ po | escape }}</span>{% else %}<span class="order-again__none" aria-hidden="true">—</span>{% endif %}</td>
+                  {%- endif -%}
                   <td class="order-again__c-lines is-num"><span class="order-again__n">{{ order.line_items.size }}</span><span class="order-again__n-full">{{ 'order_form.order_again.line_count' | t: count: order.line_items.size }}</span></td>
                   <td class="order-again__c-total is-num">{{ order.total_price | money }}</td>
                   <td class="order-again__c-load">
